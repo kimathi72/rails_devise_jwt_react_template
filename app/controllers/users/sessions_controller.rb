@@ -24,15 +24,25 @@ class Users::SessionsController < Devise::SessionsController
   # def configure_sign_in_params
   #   devise_parameter_sanitizer.permit(:sign_in, keys: [:attribute])
   # end
+  include RackSessionsFix
   respond_to :json
 
   private
 
-  def respond_with(resource, _opts = {})
-    render json: UserSerializer.new(resource), status: :ok
+  def respond_with(current_user, _opts = {})
+    render json: {
+      status: {
+        code: 200, message: "Logged in successfully.",
+      },
+      data: { user: UserSerializer.new(current_user) },
+
+    }, status: :ok
   end
 
-  def respond_to_on_destroy
-    head :no_content
+  def respond_to_on_destroy(resource)
+    render json: {
+             status: 200,
+             message: "Logged out successfully.",
+           }, status: :ok
   end
 end
