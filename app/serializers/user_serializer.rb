@@ -1,3 +1,5 @@
 class UserSerializer < ActiveModel::Serializer
-  attributes :id, :email, :name, :phone_number, :role, :created_at
+  attributes :id, :name, :email, :role, :created_at, :updated_at
+
+  
 end

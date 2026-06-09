@@ -23,7 +23,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_27_110330) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "name"
-    t.string "phone_number"
     t.integer "role"
     t.string "jti", null: false
     t.index ["email"], name: "index_users_on_email", unique: true

@@ -5,5 +5,7 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :jwt_authenticatable, jwt_revocation_strategy: self
 
-  enum :role, { "admin": 0, "user": 1 }
+  enum :role, { "customer": 0, "sales_rep": 1, "admin": 2 }, default: :customer
+  # validates :name, presence: true
+  # validates :email, presence: true, uniqueness: true
 end
