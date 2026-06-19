@@ -1,11 +1,8 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { useAuth } from "../context/AuthContext"
+import { authService } from "../services/authService"
+import { useAuthSubmit } from "../hooks/useAuthSubmit"
 
 export default function Signup() {
-  const navigate = useNavigate()
-  const { login: authLogin } = useAuth()
-
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -13,8 +10,8 @@ export default function Signup() {
     password_confirmation: ""
   })
 
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const { submit, loading, error } =
+    useAuthSubmit(authService.signup)
 
   const handleChange = (e) => {
     setForm((prev) => ({
@@ -23,98 +20,82 @@ export default function Signup() {
     }))
   }
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault()
-    setLoading(true)
-    setError(null)
-    console.log("Submitting form:", form)
-    try {
-      const response = await fetch("/api/v1/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          user: {
-            name: form.name.trim(),
-            email: form.email.trim(),
-            password: form.password,
-            password_confirmation: form.password_confirmation
-          }
-        })
-      })
 
-      const data = await response.json()
-      console.log("Server response:", data)
-      if (!response.ok) {
-        throw new Error(data?.status?.message || "Signup failed")
-      }
-
-      const token = data?.token
-      const user = data?.user
-
-      if (!token || !user) {
-        throw new Error("Invalid server response")
-      }
-
-      authLogin(token, user)
-      navigate("/dashboard")
-
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
+    submit({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      password: form.password,
+      password_confirmation: form.password_confirmation
+    })
   }
 
   return (
-    <div style={{ maxWidth: "400px", margin: "auto" }}>
-      <h2>Signup</h2>
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-md">
 
-      <form onSubmit={handleSubmit}>
-        <input
-          name="name"
-          placeholder="Name"
-          value={form.name}
-          onChange={handleChange}
-          required
-        />
+        <h2 className="text-2xl font-bold text-center mb-6">
+          Create Account
+        </h2>
 
-        <input
-          name="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
+        <form onSubmit={handleSubmit} className="space-y-4">
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
+          <input
+            name="name"
+            placeholder="Name"
+            value={form.name}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
 
-        <input
-          type="password"
-          name="password_confirmation"
-          placeholder="Confirm Password"
-          value={form.password_confirmation}
-          onChange={handleChange}
-          required
-        />
+          <input
+            name="email"
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
 
-        <button disabled={loading} type="submit">
-          {loading ? "Creating account..." : "Signup"}
-        </button>
+          <input
+            name="password"
+            type="password"
+            placeholder="Password"
+            value={form.password}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
 
-        {error && (
-          <p style={{ color: "red" }}>{error}</p>
-        )}
-      </form>
+          <input
+            name="password_confirmation"
+            type="password"
+            placeholder="Confirm Password"
+            value={form.password_confirmation}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 disabled:opacity-50"
+          >
+            {loading ? "Creating account..." : "Signup"}
+          </button>
+
+          {error && (
+            <p className="text-red-500 text-sm text-center">
+              {error}
+            </p>
+          )}
+
+        </form>
+      </div>
     </div>
   )
 }

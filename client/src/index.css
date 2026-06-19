@@ -203,3 +203,7 @@ code {
   border-radius: 6px;
   background: var(--primary-bg);
 }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

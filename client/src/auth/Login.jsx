@@ -1,105 +1,74 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { useAuth } from "../context/AuthContext"
+import { authService } from "../services/authService"
+import { useAuthSubmit } from "../hooks/useAuthSubmit"
 
 export default function Login() {
-  const navigate = useNavigate()
-  const { login: authLogin } = useAuth()
-
   const [form, setForm] = useState({
     email: "",
     password: ""
   })
 
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const { submit, loading, error } =
+    useAuthSubmit(authService.login)
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
+    setForm((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value
-    })
+    }))
   }
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault()
-    setLoading(true)
-    setError(null)
-
-    try {
-      const response = await fetch("/api/v1/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          user: {
-            email: form.email,
-            password: form.password
-          }
-        })
-      })
-
-      const data = await response.json()
-      console.log("Server response:", data)
-      if (!response.ok) {
-        throw new Error(data?.status?.message || "Login failed")
-      }
-
-      // ✅ Devise JWT response
-      const token = data?.token
-      const user = data?.user
-
-      if (!token || !user) {
-        throw new Error("Invalid server response")
-      }
-
-      // ✅ central auth handler (auto-syncs state + localStorage)
-      authLogin(token, user)
-
-      // redirect
-      navigate("/dashboard")
-
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
+    submit(form)
   }
 
   return (
-    <div style={{ maxWidth: "400px", margin: "auto" }}>
-      <h2>Login</h2>
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-md">
 
-      <form onSubmit={handleSubmit}>
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
+        <h2 className="text-2xl font-bold text-center mb-6">
+          Login
+        </h2>
 
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
+        <form onSubmit={handleSubmit} className="space-y-4">
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
+          <input
+            name="email"
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
 
-        {error && (
-          <p style={{ color: "red", marginTop: "10px" }}>
-            {error}
-          </p>
-        )}
-      </form>
+          <input
+            name="password"
+            type="password"
+            placeholder="Password"
+            value={form.password}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
+
+          {error && (
+            <p className="text-red-500 text-sm text-center">
+              {error}
+            </p>
+          )}
+        </form>
+
+      </div>
     </div>
   )
 }
